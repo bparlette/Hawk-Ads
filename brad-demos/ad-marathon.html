@@ -7,8 +7,22 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="theme-color" content="#07080c" />
-<title>AD MARATHON — All 24 Playable Ads, Shuffled</title>
-<meta name="description" content="All 24 playable ads back-to-back in a random order, every run. Tap Next or let the timer roll." />
+<title>Ad Marathon — Playable Ads Arcade</title>
+<meta name="description" content="24 playable ad games in one arcade — pick your starter, then it rotates through the rest." />
+<link rel="icon" type="image/png" href="assets-ad-marathon/logo.png" />
+<link rel="apple-touch-icon" href="assets-ad-marathon/logo.png" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Ad Marathon — Playable Ads Arcade" />
+<meta property="og:description" content="24 playable ad games in one arcade — pick your starter, then it rotates through the rest." />
+<meta property="og:url" content="https://bparlette.github.io/Hawk-Ads/brad-demos/ad-marathon.html" />
+<meta property="og:image" content="https://bparlette.github.io/Hawk-Ads/brad-demos/assets-ad-marathon/og-card.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Ad Marathon — 24 playable ad games" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Ad Marathon — Playable Ads Arcade" />
+<meta name="twitter:description" content="24 playable ad games in one arcade — pick your starter, then it rotates through the rest." />
+<meta name="twitter:image" content="https://bparlette.github.io/Hawk-Ads/brad-demos/assets-ad-marathon/og-card.jpg" />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
@@ -44,6 +58,7 @@
   }
   #nextBtn:active { box-shadow: 0 1px 0 #a3201a; }
   #shuffleBtn { padding: 0 8px; }
+  #muteBtn { padding: 0 8px; font-size: 14px; }
   .now { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 6px; overflow: hidden; }
   .now .name { font-size: 13.5px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .now .prog { font-size: 10.5px; font-weight: 800; letter-spacing: 1px; color: #9aa0b4; white-space: nowrap; }
@@ -112,10 +127,77 @@
     font: 900 19px/1 Impact, "Arial Black", system-ui, sans-serif; letter-spacing: 1.5px; box-shadow: 0 4px 0 #a3201a;
   }
   .hint { margin-top: 16px; font-size: 12px; color: #6d7285; }
+  #gridBtn {
+    margin-top: 14px; background: #171a24; color: #e9ecf4; border: 1px solid #2a2d38; min-height: 48px; height: auto; padding: 0 22px;
+    font-weight: 800; font-size: 15px; border-radius: 10px;
+  }
+  /* ---------- views ---------- */
+  body[data-view="home"] #bar, body[data-view="home"] #timerWrap, body[data-view="home"] #stage { display: none; }
+  body[data-view="play"] #homeView { display: none; }
+  /* ---------- arcade grid home (MiMi card language) ---------- */
+  #homeView {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 16px 14px 26px;
+    background:
+      radial-gradient(900px 420px at 50% -80px, rgba(255,210,60,.14), rgba(255,210,60,0) 60%),
+      radial-gradient(700px 500px at 8% 110%, rgba(74,92,255,.12), rgba(74,92,255,0) 60%),
+      #07080c;
+  }
+  .masthead { text-align: center; padding: 0 4px 14px; max-width: 430px; margin: 0 auto; }
+  .masthead .badge {
+    display: block; margin: 0 auto 10px; width: 138px; height: 138px;
+    border-radius: 26px; box-shadow: 0 10px 24px rgba(0,0,0,.5);
+  }
+  .masthead .brand {
+    font: 900 40px/1 Impact, "Arial Black", system-ui, sans-serif;
+    letter-spacing: 2px; color: #ffd23c; white-space: nowrap;
+    text-shadow: 2px 2px 0 #a3201a, 0 0 18px rgba(255,210,60,.30);
+  }
+  .masthead .tag {
+    display: inline-block; margin-top: 10px; padding: 5px 14px;
+    background: rgba(255,255,255,.92); color: #14101f; border-radius: 999px;
+    font-size: 13px; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,.3);
+  }
+  #playAllBtn {
+    display: block; margin: 14px auto 0; background: #ffd23c; color: #14101f; border: 0;
+    min-height: 52px; height: auto; padding: 0 30px; border-radius: 12px;
+    font: 900 18px/1 Impact, "Arial Black", system-ui, sans-serif; letter-spacing: 1.5px;
+    box-shadow: 0 4px 0 #a3201a;
+  }
+  #playAllBtn:active { box-shadow: 0 1px 0 #a3201a; }
+  .grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 13px;
+    max-width: 430px; margin: 0 auto;
+  }
+  .tile {
+    position: relative; border: none; padding: 0; cursor: pointer; height: auto;
+    border-radius: 20px; overflow: hidden; background: #fff;
+    box-shadow: 0 6px 0 rgba(0,0,0,.22), 0 14px 26px rgba(0,0,0,.38);
+    transition: transform .08s ease; font-family: inherit; text-align: center;
+  }
+  .tile:active { transform: scale(.965); }
+  .tile .shot {
+    display: block; width: 100%; aspect-ratio: 3 / 3.4; object-fit: cover; object-position: 50% 30%;
+    background: linear-gradient(150deg, #ffe29a, #ffa8c5);
+  }
+  .tile .name {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 8px 6px 10px; font-size: 15px; font-weight: 900; color: #14101f;
+    background: #fff; line-height: 1.1; min-height: 37px;
+  }
+  .tile .num {
+    position: absolute; top: 8px; left: 8px; z-index: 2;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: #ffd23c; color: #14101f; font-size: 14px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 8px rgba(0,0,0,.35); border: 2px solid #fff;
+  }
+  .foot { text-align: center; color: rgba(233,236,244,.75); font-size: 12.5px; font-weight: 700; padding: 16px 8px 0; }
 </style>
 </head>
-<body>
+<body data-view="home">
 <div id="bar">
+  <button id="homeBtn" type="button" aria-label="Back to game grid">⌂</button>
   <button id="backBtn" type="button" aria-label="Previous game">‹</button>
   <button id="nextBtn" type="button">NEXT GAME ›</button>
   <button id="shuffleBtn" type="button" aria-label="Reshuffle and restart">🔀</button>
@@ -132,10 +214,22 @@
     <option value="50" selected>50s</option>
     <option value="75">75s</option>
   </select></label>
+  <button id="muteBtn" type="button" aria-label="Sound on or off" aria-pressed="false" title="Sound">🔊</button>
 </div>
 
 <div id="dots" aria-hidden="true"></div>
 <div id="timerWrap"><div id="timerBar"></div></div>
+
+<div id="homeView">
+  <div class="masthead">
+    <img class="badge" src="assets-ad-marathon/logo.png" alt="Ad Marathon" width="512" height="512" />
+    <div class="brand">AD MARATHON</div>
+    <div class="tag">🎮 24 playable ad games — pick one, we rotate the rest!</div>
+    <button id="playAllBtn" type="button">▶ PLAY ALL — FRESH SHUFFLE</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="foot">Tap a game to start there — the marathon rolls through the rest from there. 🔁</div>
+</div>
 
 <main id="stage">
   <div id="frameWrap">
@@ -150,7 +244,8 @@
     <div class="sub">All 24 ads, back to back. 🏁</div>
     <div class="time" id="finalTime">Total time 0:00</div>
     <button id="againBtn" type="button">▶ PLAY AGAIN — FRESH SHUFFLE</button>
-    <div class="hint">Keys: N / → next &nbsp;·&nbsp; P / ← back &nbsp;·&nbsp; R reshuffle</div>
+    <br /><button id="gridBtn" type="button">⌂ GAME GRID</button>
+    <div class="hint">Keys: N / → next &nbsp;·&nbsp; P / ← back &nbsp;·&nbsp; R reshuffle &nbsp;·&nbsp; Esc grid</div>
   </div>
 </div>
 
@@ -213,7 +308,9 @@
     next: document.getElementById("nextBtn"), shuffle: document.getElementById("shuffleBtn"),
     auto: document.getElementById("autoToggle"), speed: document.getElementById("speedSel"),
     end: document.getElementById("endScreen"), finalTime: document.getElementById("finalTime"),
-    again: document.getElementById("againBtn")
+    again: document.getElementById("againBtn"), home: document.getElementById("homeBtn"),
+    playAll: document.getElementById("playAllBtn"), gridBtn: document.getElementById("gridBtn"),
+    grid: document.getElementById("grid"), homeView: document.getElementById("homeView")
   };
 
   // Test hook: ?t=<seconds> overrides the per-game auto-advance time.
@@ -229,6 +326,7 @@
   var order = freshOrder(prevOrder), idx = 0;
   var startedAt = Date.now(), finished = false;
   var remain = perGame, tickId = null;
+  var loadWatch = null, frameLoaded = true, badStreak = 0;
 
   for (var d = 0; d < N; d++) { var dot = document.createElement("span"); dot.className = "dot"; els.dots.appendChild(dot); }
 
@@ -252,9 +350,20 @@
     els.next.textContent = idx === N - 1 ? "FINISH ›" : "NEXT GAME ›";
     els.loading.style.display = "flex";
     els.frame.src = "../games/playable-ads/" + g.slug + "/index.html";
+    frameLoaded = false;
+    if (loadWatch) clearTimeout(loadWatch);
+    loadWatch = setTimeout(function () { if (!frameLoaded) skipBad(); }, 12000);
     renderDots();
     remain = perGame;
     paintTimer();
+  }
+  // A game that fails to load is skipped silently — no interstitial, no delay.
+  function skipBad() {
+    if (finished || document.body.dataset.view !== "play") return;
+    badStreak++;
+    if (badStreak >= N) { goHome(); return; }
+    if (idx >= N - 1) { finish(); return; }
+    show(idx + 1);
   }
   function paintTimer() {
     var pct = perGame > 0 ? Math.max(0, Math.min(100, (remain / perGame) * 100)) : 0;
@@ -282,11 +391,23 @@
     console.log("AD MARATHON ORDER: " + order.map(function (g) { return g.slug; }).join(","));
   }
 
-  els.frame.addEventListener("load", function () { els.loading.style.display = "none"; });
+  els.frame.addEventListener("load", function () {
+    els.loading.style.display = "none";
+    if (document.body.dataset.view !== "play") return;
+    frameLoaded = true;
+    try {
+      var d = els.frame.contentDocument;
+      if (d && /page not found/i.test(d.title || "")) { skipBad(); return; }
+    } catch (_) {}
+    badStreak = 0;
+  });
   els.next.addEventListener("click", next);
   els.back.addEventListener("click", back);
   els.shuffle.addEventListener("click", restart);
   els.again.addEventListener("click", restart);
+  els.home.addEventListener("click", goHome);
+  els.gridBtn.addEventListener("click", goHome);
+  els.playAll.addEventListener("click", function () { enterPlay(); restart(); });
   els.auto.addEventListener("change", paintTimer);
   els.speed.addEventListener("change", function () {
     if (isNaN(testT) || testT <= 0) { perGame = parseInt(els.speed.value, 10); remain = perGame; paintTimer(); }
@@ -294,7 +415,8 @@
   document.addEventListener("keydown", function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     var k = e.key;
-    if (k === "n" || k === "N" || k === "ArrowRight") { e.preventDefault(); if (finished) restart(); else next(); }
+    if (k === "Escape") { e.preventDefault(); if (document.body.dataset.view === "play") goHome(); }
+    else if (k === "n" || k === "N" || k === "ArrowRight") { e.preventDefault(); if (finished) restart(); else next(); }
     else if (k === "p" || k === "P" || k === "ArrowLeft") { e.preventDefault(); back(); }
     else if (k === "r" || k === "R") { e.preventDefault(); restart(); }
   });
@@ -307,16 +429,78 @@
     paintTimer();
   }, 100);
 
-  saveOrder();
-  show(0);
-  console.log("AD MARATHON ORDER: " + order.map(function (g) { return g.slug; }).join(","));
+  /* ---------- arcade grid home ---------- */
+  // Per-tile object-position (vertical %) tuned to each game's action band.
+  var TILE_POS = {};
+  function buildGrid() {
+    GAMES.forEach(function (g, i) {
+      var b = document.createElement("button");
+      b.className = "tile"; b.type = "button";
+      b.setAttribute("aria-label", "Play " + g.name);
+      var num = document.createElement("span"); num.className = "num"; num.textContent = i + 1;
+      var img = document.createElement("img");
+      img.className = "shot"; img.alt = ""; img.loading = "lazy";
+      img.style.objectPosition = TILE_POS[g.slug] || "50% 30%";
+      img.src = "assets-ad-marathon/tile-" + g.slug + ".jpg";
+      img.dataset.gif = "assets-ad-marathon/tile-" + g.slug + ".gif";
+      var nm = document.createElement("span"); nm.className = "name"; nm.textContent = g.name;
+      b.appendChild(num); b.appendChild(img); b.appendChild(nm);
+      b.addEventListener("click", function () { startRun(g.slug); });
+      els.grid.appendChild(b);
+    });
+    // Posters swap to looping gameplay GIFs as tiles scroll into view,
+    // so no tile is ever blank and the first paint stays light.
+    var shots = els.grid.querySelectorAll("img.shot");
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            var im = en.target;
+            if (im.dataset.gif) { im.src = im.dataset.gif; delete im.dataset.gif; }
+            io.unobserve(im);
+          }
+        });
+      }, { root: els.homeView, rootMargin: "240px" });
+      Array.prototype.forEach.call(shots, function (im) { io.observe(im); });
+    } else {
+      Array.prototype.forEach.call(shots, function (im) { if (im.dataset.gif) { im.src = im.dataset.gif; delete im.dataset.gif; } });
+    }
+  }
+  function enterPlay() { document.body.dataset.view = "play"; }
+  function goHome() {
+    finished = true;
+    if (loadWatch) { clearTimeout(loadWatch); loadWatch = null; }
+    els.end.classList.remove("show");
+    els.frame.src = "about:blank";
+    els.loading.style.display = "none";
+    document.body.dataset.view = "home";
+  }
+  // Tap a tile: the run starts at that game, then rotates through the rest (shuffled).
+  function startRun(slug) {
+    var first = null;
+    GAMES.forEach(function (g) { if (g.slug === slug) first = g; });
+    enterPlay();
+    if (!first) { restart(); return; }
+    order = [first].concat(shuffled(GAMES.filter(function (g) { return g.slug !== slug; })));
+    saveOrder();
+    finished = false; badStreak = 0;
+    els.end.classList.remove("show");
+    startedAt = Date.now();
+    show(0);
+    console.log("AD MARATHON ORDER: " + order.map(function (g) { return g.slug; }).join(","));
+  }
+
+  buildGrid();
+  var playParam = new URLSearchParams(location.search).get("play");
+  if (playParam && GAMES.some(function (g) { return g.slug === playParam; })) startRun(playParam);
 
   // Debug/test handle (harmless in production).
   window.__marathon = {
     get order() { return order.map(function (g) { return g.slug; }); },
     get index() { return idx; },
     get finished() { return finished; },
-    next: next, back: back, restart: restart
+    get view() { return document.body.dataset.view; },
+    next: next, back: back, restart: restart, startAt: startRun, goHome: goHome
   };
 })();
 </script>
@@ -334,6 +518,132 @@
     document.addEventListener(ev, wake, { passive: true });
   });
   wake();
+})();
+</script>
+<script>
+// ---------- one continuous ambient bed, owned by this page ----------
+// A single soothing synthesized loop (no audio files): warm pads cycling
+// Am7 - Fmaj7 - Cmaj7 - G6 under a shared lowpass, a soft warm-noise floor,
+// and occasional pentatonic sparkle notes (C D E G A). It starts on the
+// first gesture, is iOS-safe, and NEVER stops or restarts across game
+// rotation — it lives here in the parent page, so iframe swaps can't touch
+// it. The games keep their own soft sound effects; inside the marathon
+// their music loops stay off (per-game patch), so the bed is the only
+// music. The mute toggle in the control row silences bed + games alike
+// and is persisted in localStorage ("admarathon-muted").
+(function () {
+  var KEY = "admarathon-muted";
+  var btn = document.getElementById("muteBtn");
+  var frame = document.getElementById("gameFrame");
+  var muted = false;
+  try { muted = localStorage.getItem(KEY) === "1"; } catch (_) {}
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (_) {}
+
+  var ctx = null, master = null, masterIn = null, startedAt = 0;
+  var CHORDS = [ // A-minor / C-major family
+    [110.00, 164.81, 261.63, 329.63], // Am7
+    [87.31, 174.61, 261.63, 329.63],  // Fmaj7
+    [130.81, 196.00, 329.63, 392.00], // Cmaj7
+    [98.00, 196.00, 246.94, 329.63]   // G6
+  ];
+  var PENTA = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25]; // C D E G A C
+  var chordIdx = 0;
+
+  function makeVoice(freq) {
+    var o = ctx.createOscillator(), o2 = ctx.createOscillator();
+    var g = ctx.createGain(), g2 = ctx.createGain();
+    o.type = "triangle"; o.frequency.value = freq;
+    o2.type = "sine"; o2.frequency.value = freq * 2.003; g2.gain.value = 0.15;
+    g.gain.value = 0;
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(masterIn);
+    o.start(); o2.start();
+    return { o: o, o2: o2, g: g };
+  }
+  function playChord(freqs, dur) {
+    var t = ctx.currentTime;
+    freqs.forEach(function (f, i) {
+      var v = makeVoice(i === 0 ? f * 0.5 : f);
+      var peak = i === 0 ? 0.20 : 0.105;
+      v.g.gain.setValueAtTime(0, t);
+      v.g.gain.linearRampToValueAtTime(peak, t + dur * 0.38);
+      v.g.gain.setValueAtTime(peak, t + dur * 0.74);
+      v.g.gain.linearRampToValueAtTime(0.0001, t + dur + 2.6);
+      setTimeout(function () { try { v.o.stop(); v.o2.stop(); } catch (_) {} }, (dur + 3.2) * 1000);
+    });
+  }
+  function scheduleChords() {
+    playChord(CHORDS[chordIdx % CHORDS.length], 9);
+    chordIdx++;
+    setTimeout(scheduleChords, 9000);
+  }
+  function sparkle() {
+    if (ctx) {
+      var t = ctx.currentTime;
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.value = PENTA[Math.floor(Math.random() * PENTA.length)];
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.045, t + 0.07);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
+      o.connect(g); g.connect(masterIn);
+      o.start(t); o.stop(t + 2);
+    }
+    setTimeout(sparkle, 3800 + Math.random() * 5200);
+  }
+  function startBed() {
+    if (ctx) { if (ctx.state === "suspended") ctx.resume(); return; }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    try { // silent-buffer unlock (iOS)
+      var b = ctx.createBuffer(1, 1, ctx.sampleRate), s = ctx.createBufferSource();
+      s.buffer = b; s.connect(ctx.destination); s.start();
+    } catch (_) {}
+    var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 880; lp.Q.value = 0.3;
+    masterIn = lp;
+    master = ctx.createGain();
+    master.gain.value = 0;
+    master.gain.setTargetAtTime(muted ? 0 : 0.16, ctx.currentTime, 1.4);
+    lp.connect(master); master.connect(ctx.destination);
+    try { // very soft warm-noise floor (heavily lowpassed brown-ish noise)
+      var len = ctx.sampleRate * 2, nb = ctx.createBuffer(1, len, ctx.sampleRate), d = nb.getChannelData(0), last = 0;
+      for (var i = 0; i < len; i++) { var w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
+      var ns = ctx.createBufferSource(); ns.buffer = nb; ns.loop = true;
+      var nf = ctx.createBiquadFilter(); nf.type = "lowpass"; nf.frequency.value = 400;
+      var ng = ctx.createGain(); ng.gain.value = 0.05;
+      ns.connect(nf); nf.connect(ng); ng.connect(masterIn); ns.start();
+    } catch (_) {}
+    startedAt = Date.now();
+    scheduleChords();
+    setTimeout(sparkle, 2400);
+    if (ctx.state === "suspended") ctx.resume();
+  }
+  function applyMute() {
+    btn.textContent = muted ? "🔇" : "🔊";
+    btn.setAttribute("aria-pressed", muted ? "true" : "false");
+    if (master && ctx) master.gain.setTargetAtTime(muted ? 0 : 0.16, ctx.currentTime, 0.15);
+    try { localStorage.setItem(KEY, muted ? "1" : "0"); } catch (_) {}
+    try { // same-origin iframe: mirror the mute into the current game
+      var w = frame.contentWindow;
+      if (w && w.PA && w.PA.audio && w.PA.audio.setMuted) w.PA.audio.setMuted(muted);
+    } catch (_) {}
+  }
+  btn.addEventListener("click", function () { muted = !muted; applyMute(); });
+  frame.addEventListener("load", function () { setTimeout(applyMute, 400); });
+  ["pointerdown", "touchstart", "keydown", "click"].forEach(function (ev) {
+    document.addEventListener(ev, startBed, { passive: true });
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && ctx && ctx.state === "suspended") ctx.resume();
+  });
+  applyMute();
+  // Verification handle: bed identity/timestamp must survive rotation.
+  window.__bed = {
+    get ctx() { return ctx; },
+    get startedAt() { return startedAt; },
+    get muted() { return muted; },
+    get gain() { return master ? master.gain.value : 0; }
+  };
 })();
 </script>
 </body>

@@ -2589,5 +2589,29 @@ window.PA_SHEETS = {"spirit":{"src":"data:image/webp;base64,UklGRrSsCABXRUJQVlA4
 })();
 
 </script>
-  </body>
+  <script>
+/* Ad Marathon shared-audio patch: when this game is embedded in the Ad
+   Marathon arcade, the page owns the music - one continuous ambient bed -
+   so the game's own music loop stays off and only its sound effects play.
+   The page's mute toggle is mirrored via localStorage ("admarathon-muted").
+   Standalone play is completely untouched. */
+(function () {
+  try {
+    var embedded = window.self !== window.top, KEY = "admarathon-muted";
+    function apply() {
+      var a = window.PA && PA.audio;
+      if (!a) return;
+      if (embedded) {
+        a.startMusic = function () { a.wantMusic = false; };
+        if (a.music) { try { a.music.stop(); } catch (e) {} a.music = null; }
+        if (a.musicGain && a.ctx) { try { a.musicGain.gain.setTargetAtTime(0, a.ctx.currentTime, 0.05); } catch (e) {} }
+      }
+      try { a.setMuted(localStorage.getItem(KEY) === "1"); } catch (e) {}
+    }
+    var n = 0, iv = setInterval(function () { apply(); if (++n > 100) clearInterval(iv); }, 50);
+    window.addEventListener("storage", function (e) { if (e.key === KEY) apply(); });
+  } catch (e) {}
+})();
+</script>
+</body>
 </html>
