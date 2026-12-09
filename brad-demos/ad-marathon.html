@@ -438,8 +438,7 @@
   }, 100);
 
   /* ---------- arcade grid home ---------- */
-  // Per-tile object-position (vertical %) tuned to each game's action band.
-  var TILE_POS = {};
+  // Tile images are pre-cropped to the tile aspect around each game's action band.
   function buildGrid() {
     GAMES.forEach(function (g, i) {
       var b = document.createElement("button");
@@ -448,7 +447,6 @@
       var num = document.createElement("span"); num.className = "num"; num.textContent = i + 1;
       var img = document.createElement("img");
       img.className = "shot"; img.alt = ""; img.loading = "lazy";
-      img.style.objectPosition = TILE_POS[g.slug] || "50% 30%";
       img.src = "assets-ad-marathon/tile-" + g.slug + ".jpg";
       img.dataset.gif = "assets-ad-marathon/tile-" + g.slug + ".gif";
       var nm = document.createElement("span"); nm.className = "name"; nm.textContent = g.name;
